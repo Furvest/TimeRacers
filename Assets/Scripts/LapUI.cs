@@ -6,11 +6,14 @@ public class LapUI : MonoBehaviour
 {
     [SerializeField] private LapTracker tracker;
 
-    [Header("Тексты")]
-    [SerializeField] private TMP_Text totalTimeLabel;   // большое, сверху
-    [SerializeField] private TMP_Text currentLapLabel;  // поменьше, под ним
+    [Header("Тексты гонки")]
+    [SerializeField] private TMP_Text totalTimeLabel;
+    [SerializeField] private TMP_Text currentLapLabel;
     [SerializeField] private TMP_Text lapCounterLabel;  // «Круг 1 / 3»
-    [SerializeField] private TMP_Text lapListLabel;     // список времён
+    [SerializeField] private TMP_Text lapListLabel;     // список времён текущей гонки
+
+    [Header("Тексты рекордов (SaveManager)")]
+    [SerializeField] private TMP_Text top3Label;        // Список Топ-3
 
     private readonly StringBuilder sb = new();
 
@@ -32,6 +35,7 @@ public class LapUI : MonoBehaviour
     {
         HandleLapChanged(tracker.CurrentLap, tracker.TotalLaps);
         RefreshLapList();
+        UpdateRecordUI();
     }
 
     void Update()
@@ -49,6 +53,8 @@ public class LapUI : MonoBehaviour
     void HandleLapFinished(int lapNumber, float time)
     {
         RefreshLapList();
+        // Обновляем рекорды сразу после финиша круга
+        UpdateRecordUI(); 
     }
 
     void RefreshLapList()
@@ -63,6 +69,19 @@ public class LapUI : MonoBehaviour
         }
 
         lapListLabel.text = sb.ToString().TrimEnd();
+    }
+
+    void UpdateRecordUI()
+    {
+        if (SaveManager.Instance == null) return;
+        // 2. Топ-3
+        sb.Clear();
+        for (int i = 0; i < 3; i++)
+        {
+            float t = SaveManager.Instance.CurrentTop3[i];
+            sb.AppendLine($"{i + 1}. {(t >= 999f ? "---" : FormatTime(t))}");
+        }
+        top3Label.text = sb.ToString().TrimEnd();
     }
 
     string FormatTime(float t)

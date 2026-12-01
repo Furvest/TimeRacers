@@ -66,17 +66,23 @@ public class LapTracker : MonoBehaviour
             CurrentLap++;
             lapTimes.Add(currentLapTime);
             if (lapTimes.Count > 3) lapTimes.RemoveAt(0);
+
+            // сохраняем лучший круг в рекорды
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.SaveLapTime(currentLapTime);
+            }
+            
+            OnLapChanged?.Invoke(CurrentLap, totalLaps);
+            Debug.Log($"[LapTracker] КРУГ {CurrentLap}/{totalLaps} — {lapTimes[^1]:F2} сек");
             OnLapFinished?.Invoke(CurrentLap, currentLapTime);
             currentLapTime = 0f;
             nextCheckpoint = 0;
 
-            OnLapChanged?.Invoke(CurrentLap, totalLaps);
-            Debug.Log($"[LapTracker] КРУГ {CurrentLap}/{totalLaps} — {lapTimes[^1]:F2} сек");
-
             if (CurrentLap >= totalLaps)
             {
                 raceFinished = true;
-                Debug.Log($"[LapTracker] 🏁 ФИНИШ! Общее время: {raceTimer:F2} сек");
+                Debug.Log($"[LapTracker]  ФИНИШ! Общее время: {raceTimer:F2} сек");
             }
         }
     }
