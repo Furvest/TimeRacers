@@ -9,79 +9,108 @@ public class LapUI : MonoBehaviour
     [Header("Тексты гонки")]
     [SerializeField] private TMP_Text totalTimeLabel;
     [SerializeField] private TMP_Text currentLapLabel;
-    [SerializeField] private TMP_Text lapCounterLabel;  // «Круг 1 / 3»
-    [SerializeField] private TMP_Text lapListLabel;     // список времён текущей гонки
+    [SerializeField] private TMP_Text lapCounterLabel;
+    [SerializeField] private TMP_Text lapListLabel;
 
-    [Header("Тексты рекордов (SaveManager)")]
-    [SerializeField] private TMP_Text top3Label;        // Список Топ-3
+    [Header("Тексты рекордов")]
+    [SerializeField] private TMP_Text bestTimeLabel;
+    [SerializeField] private TMP_Text top3Label;
 
     private readonly StringBuilder sb = new();
 
-    void OnEnable()
-    {
-        if (tracker == null) return;
-        tracker.OnLapChanged  += HandleLapChanged;
-        tracker.OnLapFinished += HandleLapFinished;
-    }
-
-    void OnDisable()
-    {
-        if (tracker == null) return;
-        tracker.OnLapChanged  -= HandleLapChanged;
-        tracker.OnLapFinished -= HandleLapFinished;
-    }
-
     void Start()
     {
-        HandleLapChanged(tracker.CurrentLap, tracker.TotalLaps);
-        RefreshLapList();
+        if (tracker == null) tracker = FindObjectOfType<LapTracker>();
+        
+        if (tracker != null)
+        {
+            tracker.OnLapChanged += HandleLapChanged;
+            tracker.OnLapFinished += HandleLapFinished;
+            
+            HandleLapChanged(tracker.CurrentLap, tracker.TotalLaps);
+            RefreshLapList();
+        }
+        
         UpdateRecordUI();
+    }
+
+    void OnDestroy()
+    {
+        if (tracker != null)
+        {
+            tracker.OnLapChanged -= HandleLapChanged;
+            tracker.OnLapFinished -= HandleLapFinished;
+        }
     }
 
     void Update()
     {
-        // Постоянно обновляем общее время и текущий круг
-        totalTimeLabel.text  = $"Время: {FormatTime(tracker.RaceTime)}";
-        currentLapLabel.text = $"Круг:  {FormatTime(tracker.CurrentLapTime)}";
+        if (tracker == null) return;
+        
+        if (totalTimeLabel != null) 
+            totalTimeLabel.text = $"Время: {FormatTime(tracker.RaceTime)}";
+        
+        if (currentLapLabel != null) 
+            currentLapLabel.text = $"Круг:  {FormatTime(tracker.CurrentLapTime)}";
     }
 
     void HandleLapChanged(int current, int total)
     {
-        lapCounterLabel.text = $"Круг {current} / {total}";
+        if (lapCounterLabel != null) 
+            lapCounterLabel.text = $"Круг {current} / {total}";
     }
 
     void HandleLapFinished(int lapNumber, float time)
     {
         RefreshLapList();
-        // Обновляем рекорды сразу после финиша круга
         UpdateRecordUI(); 
     }
 
     void RefreshLapList()
     {
+        if (tracker == null || lapListLabel == null) return;
+        
         sb.Clear();
         var times = tracker.LapTimes;
-
+        
         for (int i = 0; i < times.Count; i++)
         {
             int lapNum = tracker.CurrentLap - times.Count + i + 1;
             sb.AppendLine($"Круг {lapNum}: {FormatTime(times[i])}");
         }
-
+        
         lapListLabel.text = sb.ToString().TrimEnd();
     }
 
     void UpdateRecordUI()
     {
         if (SaveManager.Instance == null) return;
-        // 2. Топ-3
-        sb.Clear();
-        for (int i = 0; i < 3; i++)
+
+        if (bestTimeLabel != null)
         {
-            float t = SaveManager.Instance.CurrentTop3[i];
-            sb.AppendLine($"{i + 1}. {(t >= 999f ? "---" : FormatTime(t))}");
+            float best = SaveManager.Instance.CurrentBestTime;
+            bestTimeLabel.text = $"Лучшее: {(best >= 999f ? "---" : FormatTime(best))}";
         }
-        top3Label.text = sb.ToString().TrimEnd();
+
+        if (top3Label != null)
+        {
+            sb.Clear();
+            
+            if (SaveManager.Instance.CurrentTop3 != null)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    float t = SaveManager.Instance.CurrentTop3[i];
+                    sb.AppendLine($"{i + 1}. {(t >= 999f ? "---" : FormatTime(t))}");
+                }
+            }
+            else 
+            {
+                sb.AppendLine("1. ---\n2. ---\n3. ---");
+            }
+            
+            top3Label.text = sb.ToString().TrimEnd();
+        }
     }
 
     string FormatTime(float t)
