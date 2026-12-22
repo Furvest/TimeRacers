@@ -11,20 +11,21 @@ public class LapTracker : MonoBehaviour
     public int TotalLaps => totalLaps;
     public float RaceTime => raceTimer;
     public float CurrentLapTime => currentLapTime;
+    public float BestLapTime { get; private set; } = 999f;
     public IReadOnlyList<float> LapTimes => lapTimes;
 
     public event System.Action<int, int> OnLapChanged;
     public event System.Action<int, float> OnLapFinished;
+    public event System.Action OnRaceFinished; // НОВОЕ СОБЫТИЕ
 
     private readonly List<float> lapTimes = new();
     private int nextCheckpoint = 0;
     private float raceTimer = 0f;
     private float currentLapTime = 0f;
     private bool raceFinished = false;
+    private bool raceStarted = false;
 
     void Start() => OnLapChanged?.Invoke(CurrentLap, totalLaps);
-
-    private bool raceStarted = false;
 
     public void StartTimer()
     {
@@ -35,8 +36,7 @@ public class LapTracker : MonoBehaviour
 
     void Update()
     {
-        if (!raceStarted || raceFinished) return; // Ждём команды старта
-        
+        if (!raceStarted || raceFinished) return; 
         raceTimer += Time.deltaTime;
         currentLapTime += Time.deltaTime;
     }
@@ -45,44 +45,31 @@ public class LapTracker : MonoBehaviour
     {
         if (raceFinished) return;
 
-        // Следующий ожидаемый чекпоинт
-        if (nextCheckpoint < checkpointOrder.Length &&
-            other.CompareTag(checkpointOrder[nextCheckpoint]))
+        if (nextCheckpoint < checkpointOrder.Length && other.CompareTag(checkpointOrder[nextCheckpoint]))
         {
-            Debug.Log($"[LapTracker] Чекпоинт {checkpointOrder[nextCheckpoint]} пройден.");
             nextCheckpoint++;
             return;
         }
 
-        // Финиш
-        if (other.CompareTag(finishTag))
+        if (other.CompareTag(finishTag) && nextCheckpoint >= checkpointOrder.Length)
         {
-            if (nextCheckpoint < checkpointOrder.Length)
-            {
-                Debug.Log("[LapTracker] Финиш не засчитан — не все чекпоинты пройдены.");
-                return;
-            }
-
             CurrentLap++;
             lapTimes.Add(currentLapTime);
             if (lapTimes.Count > 3) lapTimes.RemoveAt(0);
-
-            // сохраняем лучший круг в рекорды
-            if (SaveManager.Instance != null)
-            {
-                SaveManager.Instance.SaveLapTime(currentLapTime);
-            }
             
-            OnLapChanged?.Invoke(CurrentLap, totalLaps);
-            Debug.Log($"[LapTracker] КРУГ {CurrentLap}/{totalLaps} — {lapTimes[^1]:F2} сек");
+            // Запоминаем лучший круг в гонке
+            if (currentLapTime < BestLapTime) BestLapTime = currentLapTime;
+
             OnLapFinished?.Invoke(CurrentLap, currentLapTime);
+            
             currentLapTime = 0f;
             nextCheckpoint = 0;
+            OnLapChanged?.Invoke(CurrentLap, totalLaps);
 
             if (CurrentLap >= totalLaps)
             {
                 raceFinished = true;
-                Debug.Log($"[LapTracker]  ФИНИШ! Общее время: {raceTimer:F2} сек");
+                OnRaceFinished?.Invoke(); // Вызываем финиш гонки
             }
         }
     }
