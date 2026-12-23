@@ -6511,6 +6511,7 @@ GameObject:
   - component: {fileID: 172012228}
   - component: {fileID: 172012230}
   - component: {fileID: 172012231}
+  - component: {fileID: 172012232}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -6735,6 +6736,20 @@ MonoBehaviour:
   driftColor: {r: 1, g: 0.85692513, b: 0.7150943, a: 1}
   boostColor: {r: 0.2, g: 0.8, b: 1, a: 1}
   crashColor: {r: 1, g: 0.2, b: 0.2, a: 1}
+--- !u!114 &172012232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 172012220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbf2dec70cdb47e4db582c6d5b0c0f50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScreenShake
+  config: {fileID: 0}
+  target: {fileID: 0}
 --- !u!1 &222037345
 GameObject:
   m_ObjectHideFlags: 0
@@ -11783,9 +11798,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 827f9929d18a25a4489776468d830d3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameFeelManager
-  config: {fileID: 0}
-  screenShake: {fileID: 0}
-  hitStop: {fileID: 0}
+  config: {fileID: 11400000, guid: 3d6d417363cb63f45b3f8984547d83c2, type: 2}
+  screenShake: {fileID: 172012232}
+  hitStop: {fileID: 2099224252}
   boostParticles: {fileID: 2099224248}
   driftParticles: {fileID: 40509475}
   crashParticles: {fileID: 0}
@@ -30881,6 +30896,7 @@ GameObject:
   - component: {fileID: 2099224250}
   - component: {fileID: 2099224249}
   - component: {fileID: 2099224248}
+  - component: {fileID: 2099224252}
   m_Layer: 0
   m_Name: FX_BoostBurst
   m_TagString: Untagged
@@ -35777,6 +35793,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2099224252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2099224247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efb534f8ed626f542845b3a5906603a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitStop
+  config: {fileID: 11400000, guid: 4e42ec4e5a746364ea8c1e9ba76b3d38, type: 2}
 --- !u!43 &2128545543
 Mesh:
   m_ObjectHideFlags: 0

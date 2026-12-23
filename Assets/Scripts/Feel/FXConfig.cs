@@ -1,9 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Все параметры «сочности»: тряска, hit-stop, UI-твины, пульсация, скорость смены цвета.
-/// Вынесены в ScriptableObject, чтобы не было магических чисел в логике.
-/// </summary>
 [CreateAssetMenu(menuName = "TimeRacers/FX Config", fileName = "FXConfig")]
 public class FXConfig : ScriptableObject
 {
