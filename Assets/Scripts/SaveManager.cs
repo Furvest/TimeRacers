@@ -13,6 +13,7 @@ public class RecordEntry
     public string name;
 }
 
+
 /// <summary>Устаревшая обёртка для миграции из PlayerPrefs. Не использовать в новом коде.</summary>
 [Serializable]
 public class LapRecords
@@ -38,6 +39,7 @@ public class StatisticsData
     public float totalDistanceMeters;
     public float totalDriftSeconds;
 }
+
 
 /// <summary>Пользовательские настройки.</summary>
 [Serializable]
@@ -67,7 +69,21 @@ public class AchievementState
     public float progress;
     public string unlockedAtUtc = "";
 }
+/// <summary>Одно сохранённое значение float-поля CarStats.</summary>
+[System.Serializable]
+public class FloatField
+{
+    public string name;
+    public float value;
+}
 
+/// <summary>Сохранённые настройки машины.</summary>
+[System.Serializable]
+public class CarCustomData
+{
+    public string presetId = "normal";
+    public List<FloatField> fields = new List<FloatField>();
+}
 /// <summary>Корневой объект сохранения. Сериализуется в save.json.</summary>
 [Serializable]
 public class SaveData
@@ -80,6 +96,8 @@ public class SaveData
     public List<LeaderboardEntry> leaderboard = new List<LeaderboardEntry>();
     public List<AchievementState> achievements = new List<AchievementState>();
     public List<string> unlockedItems = new List<string>();
+    public string trackSceneName = "Map_1";
+    public CarCustomData car = new CarCustomData();
 }
 
 /// <summary>Триггер достижения — по какой метрике оценивается прогресс.</summary>
@@ -431,16 +449,34 @@ public class SaveManager : MonoBehaviour
     }
 
     /// <summary>Чинит null-поля и неконсистентные значения после десериализации.</summary>
-    private static void Sanitize(SaveData d)
+private static void Sanitize(SaveData d)
+{
+    if (d.profile == null) d.profile = new PlayerProfile();
+    if (d.stats == null) d.stats = new StatisticsData();
+    if (d.settings == null) d.settings = new SettingsData();
+    if (d.leaderboard == null) d.leaderboard = new List<LeaderboardEntry>();
+    if (d.achievements == null) d.achievements = new List<AchievementState>();
+    if (d.unlockedItems == null) d.unlockedItems = new List<string>();
+
+    d.leaderboard.RemoveAll(e => e == null || e.time <= 0f || float.IsNaN(e.time));
+    d.achievements.RemoveAll(a => a == null || string.IsNullOrEmpty(a.id));
+    d.unlockedItems.RemoveAll(string.IsNullOrEmpty);
+
+    if (d.car == null) d.car = new CarCustomData();
+    if (d.car.fields == null) d.car.fields = new List<FloatField>();
+    if (string.IsNullOrEmpty(d.car.presetId)) d.car.presetId = "normal";
+
+    // 1) Старое значение "Race" или пустая строка → "Map_1"
+    if (string.IsNullOrEmpty(d.trackSceneName) || d.trackSceneName == "Race")
+        d.trackSceneName = "Map_1";
+
+    // 2) Сцены нет в Build Settings → fallback на "Map_1"
+    if (!Application.CanStreamedLevelBeLoaded(d.trackSceneName))
     {
-        if (d.profile == null) d.profile = new PlayerProfile();
-        if (d.stats == null) d.stats = new StatisticsData();
-        if (d.settings == null) d.settings = new SettingsData();
-        if (d.leaderboard == null) d.leaderboard = new List<LeaderboardEntry>();
-        if (d.achievements == null) d.achievements = new List<AchievementState>();
-        if (d.unlockedItems == null) d.unlockedItems = new List<string>();
-        d.leaderboard.RemoveAll(e => e == null || e.time <= 0f || float.IsNaN(e.time));
+        Debug.LogWarning($"[SaveManager] Сцена '{d.trackSceneName}' не в Build Settings — fallback на 'Map_1'.");
+        d.trackSceneName = "Map_1";
     }
+}
 
     /// <summary>
     /// Атомарная запись: пишем в .tmp, затем File.Replace (.tmp → save.json, бэкап в .bak).

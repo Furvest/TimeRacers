@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6b0daac91975714d91ba160cbe95206, type: 3}
   m_Name: CarConfig_Temp
   m_EditorClassIdentifier: Assembly-CSharp::CarStats
-  moveSpeed: 34
-  reverseSpeed: 7
-  acceleration: 12
+  moveSpeed: 17.7
+  reverseSpeed: 10
+  acceleration: 18.7
   reverseAcceleration: 8
   brakeDeceleration: 20
   drag: 2
