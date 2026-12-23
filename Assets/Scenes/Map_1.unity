@@ -23190,7 +23190,7 @@ MonoBehaviour:
   retryButton: {fileID: 1899727002}
   mainMenuButton: {fileID: 747106968}
   title: "\u0417\u0430\u0435\u0437\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D"
-  mainMenuSceneName: MainMenu
+  mainMenuSceneName: 1Menu
   openSfxId: ui_open
 --- !u!114 &1592570023
 MonoBehaviour:

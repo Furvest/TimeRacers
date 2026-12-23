@@ -16511,7 +16511,7 @@ MonoBehaviour:
   retryButton: {fileID: 1868099603}
   mainMenuButton: {fileID: 1663558522}
   title: "\u0417\u0430\u0435\u0437\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D"
-  mainMenuSceneName: MainMenu
+  mainMenuSceneName: 1Menu
   openSfxId: ui_open
 --- !u!1 &425460417
 GameObject:

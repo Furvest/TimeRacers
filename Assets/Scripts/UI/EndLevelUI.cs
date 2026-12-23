@@ -21,7 +21,7 @@ public class EndLevelUI : MonoBehaviour
 
     [Header("Тексты")]
     [SerializeField] private string title = "Заезд завершён";
-    [SerializeField] private string mainMenuSceneName = "MainMenu";
+    [SerializeField] private string mainMenuSceneName = "1Menu";
 
     [Header("Звук")]
     [SerializeField] private string openSfxId = "ui_open";

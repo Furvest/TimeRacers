@@ -197,22 +197,35 @@ public class SaveManager : MonoBehaviour
         new AchievementDefinition("distance_10km", "Марафонец", AchievementTrigger.TotalDistance, 10000f),
     };
 
-    private void Awake()
+private void Awake()
+{
+    if (Instance != null && Instance != this)
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        transform.SetParent(null);
-        DontDestroyOnLoad(gameObject);
-
-        _filePath = Path.Combine(Application.persistentDataPath, "save.json");
-        currentSceneName = SceneManager.GetActiveScene().name;
-        LoadData();
-        Debug.Log($"[SaveManager] Файл сохранения: {_filePath}");
+        Destroy(gameObject);
+        return;
     }
+    Instance = this;
+    transform.SetParent(null);
+    DontDestroyOnLoad(gameObject);
+
+    _filePath = Path.Combine(Application.persistentDataPath, "save.json");
+    currentSceneName = SceneManager.GetActiveScene().name;
+    SceneManager.sceneLoaded += OnSceneLoaded;
+    LoadData();
+    Debug.Log($"[SaveManager] Файл сохранения: {_filePath}");
+}
+
+private void OnDestroy()
+{
+    if (Instance == this)
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+}
+
+private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+{
+    currentSceneName = scene.name;
+    OnDataReloaded?.Invoke();   // UI обновится под новую трассу
+}
 
     /// <summary>
     /// Загружает сохранение из файла. При любой ошибке откатывается к значениям по умолчанию.
