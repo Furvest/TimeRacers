@@ -39,30 +39,23 @@ public class CarStateMachine
     /// <summary>
     /// Правила, какие переходы разрешены.
     /// </summary>
-    private bool IsValidTransition(CarState from, CarState to)
+        private bool IsValidTransition(CarState from, CarState to)
     {
-        // Парадокс — это тупиковое состояние
         if (from == CarState.Paradox) return false;
-
-        // Из любого состояния можно перейти в Stopped
         if (to == CarState.Stopped) return true;
 
         switch (from)
         {
             case CarState.Stopped:
-                // С места только вперед или назад
                 return to == CarState.Normal || to == CarState.Reverse;
             case CarState.Reverse:
-                // Из заднего хода только в стоп или вперед
-                return to == CarState.Normal || to == CarState.Stopped;
+                // ДОБАВЛЕНО: to == CarState.Drifting (теперь можно дрифтовать задом)
+                return to == CarState.Normal || to == CarState.Stopped || to == CarState.Drifting;
             case CarState.Normal:
-                // Из обычной езды можно дрифтовать или ускоряться
                 return to == CarState.Drifting || to == CarState.Boosting || to == CarState.Reverse;
             case CarState.Drifting:
-                // Из дрифта можно выйти в обычную езду или ускориться
                 return to == CarState.Normal || to == CarState.Boosting;
             case CarState.Boosting:
-                // Из буста можно в дрифт (если игрок зажал ручник) или обычную езду
                 return to == CarState.Normal || to == CarState.Drifting;
             default:
                 return false;
